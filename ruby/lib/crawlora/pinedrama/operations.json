@@ -1,0 +1,240 @@
+{
+  "platform": "pinedrama",
+  "operationCount": 6,
+  "operationIds": [
+    "pinedrama-browse",
+    "pinedrama-drama",
+    "pinedrama-filters",
+    "pinedrama-home",
+    "pinedrama-recent",
+    "pinedrama-scenes"
+  ],
+  "methods": {
+    "browse": "pinedrama-browse",
+    "drama": "pinedrama-drama",
+    "filters": "pinedrama-filters",
+    "home": "pinedrama-home",
+    "recent": "pinedrama-recent",
+    "scenes": "pinedrama-scenes"
+  },
+  "operations": {
+    "pinedrama-browse": {
+      "id": "pinedrama-browse",
+      "method": "GET",
+      "path": "/pinedrama/browse",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Opaque pagination token; empty for the first page, then pass the cursor the previous response returned (e.g. 1:14).",
+          "in": "query",
+          "name": "cursor",
+          "type": "string",
+          "x-example": ""
+        },
+        {
+          "description": "Page size, default 30, maximum 100. The upstream honours it here.",
+          "in": "query",
+          "name": "count",
+          "type": "integer",
+          "x-example": 30
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "pinedrama-drama": {
+      "id": "pinedrama-drama",
+      "method": "GET",
+      "path": "/pinedrama/drama",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "collection_id",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "PineDrama collection id from a card (a 19-digit number).",
+          "in": "query",
+          "name": "collection_id",
+          "required": true,
+          "type": "string",
+          "x-example": "7700898738050487317"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "pinedrama-filters": {
+      "id": "pinedrama-filters",
+      "method": "GET",
+      "path": "/pinedrama/filters",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "pinedrama-home": {
+      "id": "pinedrama-home",
+      "method": "GET",
+      "path": "/pinedrama/home",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "scene",
+          "in": "query",
+          "type": "integer",
+          "enum": [
+            "1",
+            "5"
+          ]
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Scene id: 1 (ALL, default) or 5 (MAIN). Both return the same titles; the other six documented values are not served anonymously.",
+          "enum": [
+            1,
+            5
+          ],
+          "in": "query",
+          "name": "scene",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Opaque pagination token; empty for the first page, then pass the cursor the previous response returned.",
+          "in": "query",
+          "name": "cursor",
+          "type": "string",
+          "x-example": ""
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "pinedrama-recent": {
+      "id": "pinedrama-recent",
+      "method": "GET",
+      "path": "/pinedrama/recent",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "days",
+          "in": "query",
+          "type": "integer",
+          "enum": [
+            "7",
+            "30"
+          ]
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Release window in days: 7 (the app's In 7 Days, default) or 30 (In 30 Days). Any other value is rejected locally.",
+          "enum": [
+            7,
+            30
+          ],
+          "in": "query",
+          "name": "days",
+          "type": "integer",
+          "x-example": 7
+        },
+        {
+          "description": "Opaque pagination token; empty for the first page.",
+          "in": "query",
+          "name": "cursor",
+          "type": "string",
+          "x-example": ""
+        },
+        {
+          "description": "Page size, default 10, maximum 100.",
+          "in": "query",
+          "name": "count",
+          "type": "integer",
+          "x-example": 10
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "pinedrama-scenes": {
+      "id": "pinedrama-scenes",
+      "method": "GET",
+      "path": "/pinedrama/scenes",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}
