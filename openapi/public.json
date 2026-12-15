@@ -1,0 +1,864 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Banner": {
+      "properties": {
+        "image_url": {
+          "type": "string"
+        },
+        "subtitle": {
+          "example": "Free on TikTok",
+          "type": "string"
+        },
+        "subtitle_inner_color": {
+          "example": "#20D5EC",
+          "type": "string"
+        },
+        "subtitle_outer_color": {
+          "example": "#FE2C55",
+          "type": "string"
+        },
+        "title": {
+          "example": "Short dramas on TikTok,",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.BrowseResponse": {
+      "properties": {
+        "collections": {
+          "items": {
+            "$ref": "#/definitions/pinedrama.Collection"
+          },
+          "type": "array"
+        },
+        "cursor": {
+          "example": "1:41",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Extras carries every upstream field this record does not model, in the\nshape of the upstream object. Absent when nothing is left over.",
+          "type": "object"
+        },
+        "has_more": {
+          "example": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Collection": {
+      "properties": {
+        "categories": {
+          "description": "Categories is the upstream's own comma-joined label line, kept verbatim.",
+          "example": "CEO, Urban, Flash marriage",
+          "type": "string"
+        },
+        "cover": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/pinedrama.Cover"
+            }
+          ],
+          "description": "Cover is the CDN cover object with its dimensions and its own URLs."
+        },
+        "episode_count": {
+          "description": "EpisodeCount is the upstream's num_videos: how many episodes the title\nhas. It agreed with the episode panel's list length for 29 of 30 titles\nsampled on 2026-11-19.",
+          "example": 81,
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every upstream field this record does not model, in the\nshape of the upstream object. Absent when nothing is left over.",
+          "type": "object"
+        },
+        "id": {
+          "description": "ID is the title's 19-digit collection id and the value every other\nendpoint takes.",
+          "example": "7700898738050487317",
+          "type": "string"
+        },
+        "label_hot": {
+          "description": "LabelHot and LabelNew are the upstream's own badges.",
+          "type": "boolean"
+        },
+        "label_new": {
+          "type": "boolean"
+        },
+        "limited_free": {
+          "description": "LimitedFree reports the upstream's is_limited_free flag.",
+          "type": "boolean"
+        },
+        "locale": {
+          "description": "Locale is the language the upstream says it served this row in.",
+          "example": "en",
+          "type": "string"
+        },
+        "tags": {
+          "description": "Tags are the same labels as structured rows with their own ids.",
+          "items": {
+            "$ref": "#/definitions/pinedrama.Tag"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Title is the drama's display title.",
+          "example": "The Billionaire's Secret Wife",
+          "type": "string"
+        },
+        "views": {
+          "description": "Views is the upstream's num_watched metric, exactly as it publishes it.",
+          "example": 13665929,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Cover": {
+      "properties": {
+        "height": {
+          "example": 720,
+          "type": "integer"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "width": {
+          "example": 720,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.DramaResponse": {
+      "properties": {
+        "collection_id": {
+          "example": "7700898738050487317",
+          "type": "string"
+        },
+        "creator_uid": {
+          "description": "CreatorUID is the upstream creator id for the title.",
+          "example": "7546174014441260040",
+          "type": "string"
+        },
+        "episode_count": {
+          "description": "EpisodeCount is len(Episodes), published for convenience.",
+          "example": 81,
+          "type": "integer"
+        },
+        "episodes": {
+          "description": "Episodes is the title's complete episode list in the upstream's order.",
+          "items": {
+            "$ref": "#/definitions/pinedrama.Episode"
+          },
+          "type": "array"
+        },
+        "extras": {
+          "description": "Extras carries every upstream field this record does not model, in the\nshape of the upstream object. Absent when nothing is left over.",
+          "type": "object"
+        },
+        "short_cut_num": {
+          "description": "ShortCutNum is the upstream's short_cut_num, the episode the app offers\nas its default entry point.",
+          "example": 24,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Episode": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every upstream field this record does not model, in the\nshape of the upstream object. Absent when nothing is left over.",
+          "type": "object"
+        },
+        "has_purchased": {
+          "type": "boolean"
+        },
+        "is_intro": {
+          "type": "boolean"
+        },
+        "is_paid": {
+          "description": "IsPaid, HasPurchased, LimitedFree and IsIntro are the upstream's own\npaywall flags.",
+          "type": "boolean"
+        },
+        "limited_free": {
+          "type": "boolean"
+        },
+        "num": {
+          "description": "Num is the episode number the app displays.",
+          "example": 1,
+          "type": "integer"
+        },
+        "seq_id": {
+          "description": "SeqID is the upstream's sequence index.",
+          "example": 1,
+          "type": "integer"
+        },
+        "video_id": {
+          "description": "VideoID is the video id this episode's media is addressed by. The\nplayable-media surfaces refuse anonymous callers, so it is returned as\nan identifier only.",
+          "example": "7602517070898580753",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Filter": {
+      "properties": {
+        "filter_type": {
+          "description": "FilterType is the upstream's own discriminator.",
+          "example": 2,
+          "type": "integer"
+        },
+        "filters": {
+          "description": "Filters reports whether this value actually narrows the result set\nanonymously. On 2026-11-19 every FilterType 2 value returned zero\ncollections, so a caller must not be told otherwise.",
+          "example": false,
+          "type": "boolean"
+        },
+        "id": {
+          "description": "ID is the upstream's category id. It is empty for recent-days filters.",
+          "example": "7628991192537158672",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the display label the app shows.",
+          "example": "Fantasy",
+          "type": "string"
+        },
+        "name_en": {
+          "description": "NameEN is the upstream's stable English key.",
+          "example": "fantasy",
+          "type": "string"
+        },
+        "recent_days": {
+          "description": "RecentDays is set only when FilterType is 3.",
+          "example": 7,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.FilterGroup": {
+      "properties": {
+        "all": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/pinedrama.Filter"
+            }
+          ],
+          "description": "All is the group's own \"all\" option."
+        },
+        "key": {
+          "description": "Key is the group's index in the upstream payload.",
+          "example": "genre",
+          "type": "string"
+        },
+        "values": {
+          "description": "Values are the group's selectable values.",
+          "items": {
+            "$ref": "#/definitions/pinedrama.Filter"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.HomeResponse": {
+      "properties": {
+        "banner": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/pinedrama.Banner"
+            }
+          ],
+          "description": "Banner is the centre screen's own banner config, when present."
+        },
+        "collections": {
+          "description": "Collections are this page's titles.",
+          "items": {
+            "$ref": "#/definitions/pinedrama.Collection"
+          },
+          "type": "array"
+        },
+        "cursor": {
+          "description": "Cursor is the next page's token, empty when there is none.",
+          "example": "safe:12",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Extras carries every upstream field this record does not model, in the\nshape of the upstream object. Absent when nothing is left over.",
+          "type": "object"
+        },
+        "has_more": {
+          "description": "HasMore is the upstream's own flag. It stays true past the point where\nthe endpoint stops returning items (see pagination_note).",
+          "example": true,
+          "type": "boolean"
+        },
+        "pagination_note": {
+          "description": "PaginationNote states the endpoint's real pagination limit, because\nhas_more alone overstates the depth.",
+          "type": "string"
+        },
+        "scene": {
+          "description": "Scene is the upstream scene id that was read.",
+          "example": 1,
+          "type": "integer"
+        },
+        "scene_name": {
+          "description": "SceneName is that scene's upstream enum name.",
+          "example": "ALL",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Scene": {
+      "properties": {
+        "name": {
+          "description": "Name is the upstream's enum name.",
+          "example": "ALL",
+          "type": "string"
+        },
+        "served": {
+          "description": "Served reports whether this scene returned data anonymously on\n2026-11-19. A false value means the upstream answered a refusal\nenvelope, not that the scene does not exist.",
+          "example": true,
+          "type": "boolean"
+        },
+        "value": {
+          "description": "Value is the upstream's own numeric scene id.",
+          "example": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.Tag": {
+      "properties": {
+        "id": {
+          "example": "7480119548807315461",
+          "type": "string"
+        },
+        "name": {
+          "example": "CEO",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.TaxonomyResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every upstream field this record does not model, in the\nshape of the upstream object. Absent when nothing is left over.",
+          "type": "object"
+        },
+        "filtering_note": {
+          "description": "FilteringNote states which filter values actually narrow results\nanonymously, so a caller does not assume the taxonomy is a working filter.",
+          "type": "string"
+        },
+        "groups": {
+          "description": "Groups are the four filter rows the app renders.",
+          "items": {
+            "$ref": "#/definitions/pinedrama.FilterGroup"
+          },
+          "type": "array"
+        },
+        "total_values": {
+          "description": "TotalValues counts every selectable value over all groups.",
+          "example": 65,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.browseResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/pinedrama.BrowseResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.dramaResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/pinedrama.DramaResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.filtersResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/pinedrama.TaxonomyResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.homeResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/pinedrama.HomeResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "pinedrama.scenesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "items": {
+            "$ref": "#/definitions/pinedrama.Scene"
+          },
+          "type": "array"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/pinedrama/browse": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one page of PineDrama's (TikTok's short-drama app) catalogue in the order the app's own discover tab uses: 30 titles per page by default with the upstream cursor and its own has_more flag, consecutive pages do not overlap and the same cursor returns the same page. This is the surface to walk the catalogue: unlike pinedrama-home it honours the page size and keeps paginating. Each row is the same card shape pinedrama-home returns, so any collection id can be passed to pinedrama-drama. The upstream also returns its filter taxonomy in this response; read it from pinedrama-filters rather than here. There is no anonymous genre filter: the genre ids the taxonomy lists do not narrow this endpoint's results.",
+        "operationId": "pinedrama-browse",
+        "parameters": [
+          {
+            "description": "Opaque pagination token; empty for the first page, then pass the cursor the previous response returned (e.g. 1:14).",
+            "in": "query",
+            "name": "cursor",
+            "type": "string",
+            "x-example": ""
+          },
+          {
+            "description": "Page size, default 30, maximum 100. The upstream honours it here.",
+            "in": "query",
+            "name": "count",
+            "type": "integer",
+            "x-example": 30
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/pinedrama.browseResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List one page of PineDrama's whole catalogue",
+        "tags": [
+          "pinedrama"
+        ]
+      }
+    },
+    "/pinedrama/drama": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one PineDrama (TikTok's short-drama app) title's complete episode list from the app's own episode panel: every episode's video id, episode number and sequence index, and the upstream paywall flags (is_paid, has_purchased, is_limited_free, is_intro), plus the title's creator id and the short_cut_num the app uses as its default entry point. Take the collection id from pinedrama-home, pinedrama-browse or pinedrama-recent. The episode count matched the card's own episode count for 29 of 30 titles sampled. Video ids are identifiers only: PineDrama's playable-media surfaces refuse anonymous callers, so no play URL is returned.",
+        "operationId": "pinedrama-drama",
+        "parameters": [
+          {
+            "description": "PineDrama collection id from a card (a 19-digit number).",
+            "in": "query",
+            "name": "collection_id",
+            "required": true,
+            "type": "string",
+            "x-example": "7700898738050487317"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/pinedrama.dramaResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get one PineDrama title's episode list",
+        "tags": [
+          "pinedrama"
+        ]
+      }
+    },
+    "/pinedrama/filters": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns PineDrama's (TikTok's short-drama app) own filter taxonomy as the discover tab renders it: four filter rows (genre, characters, stories, releases) with each row's \"all\" option and every selectable value, carrying the upstream category id, display name, stable English key and the upstream's own filter_type discriminator. The release row carries the two recent-days windows. Read this to know which labels the catalogue uses and to get the values pinedrama-recent accepts; note that only the recent-days values actually narrow results anonymously — every genre, character and story id returns zero collections for anonymous callers, and sending a category id without its filter type is silently ignored upstream. Every value's filters flag records that measurement.",
+        "operationId": "pinedrama-filters",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/pinedrama.filtersResponseDoc"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List PineDrama's filter taxonomy",
+        "tags": [
+          "pinedrama"
+        ]
+      }
+    },
+    "/pinedrama/home": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one page of PineDrama's (TikTok's short-drama app) centre-screen browse shelf: up to 12 titles with collection id, title, cover, label line and structured theme tags, episode count, the upstream view metric and the hot/new badges, plus the screen's own banner config. Take any collection id and pass it to pinedrama-drama. Only scene 1 (ALL) and 5 (MAIN) are served to anonymous callers; the other six enum values answer an empty refusal envelope, so passing them is rejected locally instead. The shelf returns at most 12 items whatever count is asked for, and its pagination stops returning items after the fourth page while has_more keeps reporting true, so use pinedrama-browse to walk the catalogue. Scene ids and their availability are listed by pinedrama-scenes.",
+        "operationId": "pinedrama-home",
+        "parameters": [
+          {
+            "description": "Scene id: 1 (ALL, default) or 5 (MAIN). Both return the same titles; the other six documented values are not served anonymously.",
+            "enum": [
+              1,
+              5
+            ],
+            "in": "query",
+            "name": "scene",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Opaque pagination token; empty for the first page, then pass the cursor the previous response returned.",
+            "in": "query",
+            "name": "cursor",
+            "type": "string",
+            "x-example": ""
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/pinedrama.homeResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get PineDrama's centre shelf",
+        "tags": [
+          "pinedrama"
+        ]
+      }
+    },
+    "/pinedrama/recent": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one page of PineDrama's (TikTok's short-drama app) catalogue narrowed to the upstream's own release window: the app's In 7 Days or In 30 Days filter, sent as its real filter_type 3 plus recent_days. This is the only filter that actually narrows results for an anonymous caller — every genre, character and story id the taxonomy publishes returns zero collections anonymously, and a category id sent without its filter type is silently ignored. The two windows return different pages: In 7 Days is ordered by the newest titles first. Rows are the same card shape pinedrama-home and pinedrama-browse return, so any collection id can be passed to pinedrama-drama.",
+        "operationId": "pinedrama-recent",
+        "parameters": [
+          {
+            "description": "Release window in days: 7 (the app's In 7 Days, default) or 30 (In 30 Days). Any other value is rejected locally.",
+            "enum": [
+              7,
+              30
+            ],
+            "in": "query",
+            "name": "days",
+            "type": "integer",
+            "x-example": 7
+          },
+          {
+            "description": "Opaque pagination token; empty for the first page.",
+            "in": "query",
+            "name": "cursor",
+            "type": "string",
+            "x-example": ""
+          },
+          {
+            "description": "Page size, default 10, maximum 100.",
+            "in": "query",
+            "name": "count",
+            "type": "integer",
+            "x-example": 10
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/pinedrama.browseResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List one page of PineDrama's newest titles",
+        "tags": [
+          "pinedrama"
+        ]
+      }
+    },
+    "/pinedrama/scenes": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns every scene id the PineDrama (TikTok's short-drama app) centre screen defines — the complete eight-value enum, including the six this platform cannot read anonymously — with each value's own enum name and whether it returned data anonymously. This is the discovery endpoint for pinedrama-home's scene parameter, so a caller never has to guess which values work or infer an unexplained empty response. Only scene 1 (ALL) and 5 (MAIN) are served, and they return the same titles.",
+        "operationId": "pinedrama-scenes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/pinedrama.scenesResponseDoc"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List PineDrama's complete scene enum with availability",
+        "tags": [
+          "pinedrama"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "pinedrama"
+    }
+  ]
+}
